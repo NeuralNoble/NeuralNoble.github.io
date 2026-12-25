@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { entries } from '../../lib/posts';
+---
+<Base title="Notes" description="Short observations and quick experiments that don't need a full blog post.">
+  <div class="page">
+    <h1>Notes</h1>
+    <p class="lede">Short observations, quick experiments, and things I learned that don't need a full blog post. If you spot a mistake, please point it out.</p>
+    <EntryList entries={await entries('notes')} />
+  </div>
+</Base>

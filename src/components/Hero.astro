@@ -1,0 +1,39 @@
+---
+import { heroPaths, range } from '../lib/hero.mjs';
+const { area } = heroPaths(1000, 500);
+---
+<section class="hero">
+  <div class="hero-text">
+    <h1>Aman Anand</h1>
+    <p>I build things to understand them. I train speech models at <a href="https://rumik.ai/">Rumik AI</a>, and write here about deriving the math and rebuilding ideas from scratch.</p>
+  </div>
+  <div class="hero-plot">
+    <div class="hero-curve" aria-hidden="true">
+      <svg viewBox="0 0 1000 500" preserveAspectRatio="none"><path d={area} /></svg>
+      <span class="dot" id="dot"></span>
+    </div>
+    <div class="hero-read">
+      <p>The curve is <a href="/blog/gelu/">GELU</a>. Slide to move along it.</p>
+      <output for="hero-x" id="readout"></output>
+    </div>
+    <input id="hero-x" type="range" min={range.x0} max={range.x1} step="0.01" value="1" aria-label="Input x" />
+  </div>
+</section>
+<script>
+  import { across, down } from '../lib/hero.mjs';
+  import { gelu, normalCdf } from '../lib/plots.mjs';
+  const input = document.getElementById('hero-x') as HTMLInputElement;
+  const dot = document.getElementById('dot')!;
+  const out = document.getElementById('readout')!;
+  const num = (n: number) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2).replace('-', '−');
+  const draw = () => {
+    const x = +input.value;
+    dot.style.left = `${across(x) * 100}%`;
+    dot.style.top = `${down(x) * 100}%`;
+    dot.hidden = false;
+    out.textContent = `${num(x)} × Φ(${num(x)}) = ${num(gelu(x))}`;
+    input.setAttribute('aria-valuetext', `x ${num(x)}, Φ(x) ${num(normalCdf(x))}, GELU ${num(gelu(x))}`);
+  };
+  input.addEventListener('input', draw);
+  draw();
+</script>

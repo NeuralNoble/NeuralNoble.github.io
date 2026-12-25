@@ -1,0 +1,9 @@
+---
+import { entries } from '../../lib/posts';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  return (await entries('blog')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+---
+<Post entry={Astro.props.entry} />

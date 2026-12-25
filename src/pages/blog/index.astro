@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { entries } from '../../lib/posts';
+---
+<Base title="Blog" description="Long posts that derive one idea in deep learning from first principles.">
+  <div class="page">
+    <h1>Blog</h1>
+    <p class="lede">Long posts that take one idea in deep learning and derive it from first principles.</p>
+    <EntryList entries={await entries('blog')} />
+  </div>
+</Base>

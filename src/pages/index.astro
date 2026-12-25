@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import EntryList from '../components/EntryList.astro';
+import { entries } from '../lib/posts';
+import { jobs } from '../lib/site';
+const latest = (await entries('blog', 'notes')).slice(0, 6);
+---
+<Base bleed>
+  <Hero />
+  <div class="page">
+    <section>
+      <h2 class="section">Writing</h2>
+      <EntryList entries={latest} showType level="h3" />
+    </section>
+    <section>
+      <h2 class="section">Work</h2>
+      <ul class="entries">
+        {jobs.map((j) => (
+          <li>
+            <p class="meta">{j.period}</p>
+            <div>
+              <h3>{j.href ? <a href={j.href}>{j.company}</a> : j.company}</h3>
+              <p>{j.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="more"><a href="/about/">More about my work</a></p>
+    </section>
+  </div>
+</Base>
