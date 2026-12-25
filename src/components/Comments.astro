@@ -5,7 +5,11 @@ const { term } = Astro.props;
 <section class="comments" id="comments" aria-label="Comments" data-term={term}></section>
 <script>
   const box = document.getElementById('comments')!;
-  const theme = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'noborder_dark' : 'light');
+  const theme = () => {
+    const set = document.documentElement.dataset.theme;
+    const dark = set ? set === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    return dark ? 'noborder_dark' : 'light';
+  };
   const s = document.createElement('script');
   s.src = 'https://giscus.app/client.js';
   s.async = true;
@@ -26,10 +30,12 @@ const { term } = Astro.props;
     loading: 'lazy',
   });
   box.append(s);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  const update = () => {
     box.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage(
       { giscus: { setConfig: { theme: theme() } } },
       'https://giscus.app',
     );
-  });
+  };
+  addEventListener('themechange', update);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
 </script>
