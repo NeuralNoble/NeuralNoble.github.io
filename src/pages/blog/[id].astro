@@ -1,0 +1,15 @@
+---
+import { posts } from '../../lib/posts';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const all = await posts();
+  // Lists are newest first, so the next (newer) post comes before this one.
+  return all.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, newer: all[i - 1], older: all[i + 1] },
+  }));
+}
+const { entry, newer, older } = Astro.props;
+---
+<Post entry={entry} newer={newer} older={older} />

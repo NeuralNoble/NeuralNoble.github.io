@@ -1,0 +1,41 @@
+---
+interface Props { term: string }
+const { term } = Astro.props;
+---
+<section class="comments" id="comments" aria-label="Comments" data-term={term}></section>
+<script>
+  const box = document.getElementById('comments')!;
+  const theme = () => {
+    const set = document.documentElement.dataset.theme;
+    const dark = set ? set === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    return dark ? 'noborder_dark' : 'light';
+  };
+  const s = document.createElement('script');
+  s.src = 'https://giscus.app/client.js';
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  Object.assign(s.dataset, {
+    repo: 'NeuralNoble/NeuralNoble.github.io',
+    repoId: 'R_kgDONwa27A',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDONwa27M4CmY5q',
+    mapping: 'specific',
+    term: box.dataset.term!,
+    strict: '0',
+    reactionsEnabled: '1',
+    emitMetadata: '0',
+    inputPosition: 'top',
+    theme: theme(),
+    lang: 'en',
+    loading: 'lazy',
+  });
+  box.append(s);
+  const update = () => {
+    box.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: theme() } } },
+      'https://giscus.app',
+    );
+  };
+  addEventListener('themechange', update);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+</script>

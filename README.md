@@ -1,14 +1,44 @@
-# Personal Website
+# Epoch Notes
 
-<p align="center">
-    <a href="https://squidfunk.github.io/mkdocs-material/"><img src="https://img.shields.io/badge/Material_for_MkDocs-526CFE?style=for-the-badge&amp;logo=MaterialForMkDocs&amp;logoColor=white" alt="Built with Material for MkDocs"></a>
-    <a href="https://neuralnoble.github.io"><img src="https://img.shields.io/badge/GitHub%20Pages-222?logo=github&logoColor=fff&style=for-the-badge" alt="GitHub Badge"></a>
-    <a href="https://github.com/NeuralNoble/NeuralNoble.github.io/actions"><img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=fff&style=for-the-badge" alt="GitHub Actions Badge"></a>
-</p>
+Aman Anand's personal site and blog, at [neuralnoble.github.io](https://neuralnoble.github.io). Built with [Astro](https://astro.build). Pushing to `main` builds the site and publishes it.
 
-## Website's Features
+## Run it locally
 
-- **Portfolio**: Showcase of my skills, achievements, and projects to provide an overview of my professional journey.
-- **Projects Details**: In-depth information and specifications about each project, offering a closer look into the methodologies, challenges, and solutions implemented during the development process.
-- **Blogs**: A collection of insightful and informative blogs covering a range of topics, sharing knowledge and experiences with the audience.
+Needs Node 22.23.4 or newer.
 
+```sh
+npm install
+npm run dev
+```
+
+## Write a post
+
+Add a Markdown file to `src/content/blog/`. The file name becomes the address, so `swiglu.md` is published at `/blog/swiglu/`.
+
+```md
+---
+title: SwiGLU, step by step
+description: One sentence for the lists, search engines and share cards.
+date: 2026-12-25
+draft: true
+---
+```
+
+Drafts show up in `npm run dev` only. Remove the `draft` line to publish. `inProgress: true` marks a published post as unfinished.
+
+Inside a post:
+
+| Write | To get |
+| --- | --- |
+| `$x^2$`, or `$$` on its own line above and below | Math |
+| `:::note[Title]` … `:::` | A callout. Also `info`, `tip`, `example`, `question`, `abstract`, `warning` |
+| `:::details[Title]` … `:::` | A section that opens on click |
+| `::plot{name="gelu"}` | A figure from `src/lib/plots.mjs`, where you can add more |
+
+If you rename a post after people have commented, set `commentsTerm` to `Old title - Epoch Notes` so it keeps its comments.
+
+## Where things are
+
+- `src/lib/site.ts`: links, resume link and the experience list on the home page
+- `src/pages/`: the home page and the blog list
+- `src/styles/global.css`: colours, type and layout

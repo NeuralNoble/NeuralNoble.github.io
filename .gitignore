@@ -1,6 +1,5 @@
-.idea
-.venv
 .DS_Store
-__pycache__/
-site/
-.cache/
+.idea
+node_modules/
+dist/
+.astro/

@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/posts';
+---
+<Base title="Blog" description="Deep learning ideas, derived from first principles and rebuilt from scratch.">
+  <section class="page-head">
+    <div>
+      <h1>Blog</h1>
+      <p>Deep learning ideas, derived from first principles and rebuilt from scratch.</p>
+    </div>
+    <label class="search">Search posts
+      <input id="q" type="search" autocomplete="off" placeholder="e.g. GELU" />
+    </label>
+  </section>
+  <PostList posts={await posts()} />
+  <p id="none" class="none" hidden>No posts match that search.</p>
+</Base>
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const items = [...document.querySelectorAll<HTMLLIElement>('.posts li')];
+  const none = document.getElementById('none')!;
+  q.addEventListener('input', () => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const li of items) {
+      const hit = words.every((w) => li.dataset.search!.includes(w));
+      li.hidden = !hit;
+      if (hit) shown++;
+    }
+    none.hidden = shown > 0;
+  });
+</script>

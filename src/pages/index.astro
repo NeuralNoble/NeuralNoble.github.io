@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { posts } from '../lib/posts';
+import { jobs, links, resume } from '../lib/site';
+const latest = (await posts()).slice(0, 5);
+const all = [...links, { label: 'Resume', href: resume }];
+---
+<Base>
+  <section class="intro">
+    <h1>I train speech models at Rumik AI and write about deep learning from first principles.</h1>
+    <p>I can't leave a system alone until I understand every moving part in it, so I derive the math, read the papers and rebuild ideas from scratch. Computer Science at BITS Pilani, 2023 – 2027.</p>
+    <ul class="links">{all.map((l) => <li><a href={l.href} class:list={{ accent: l.label === 'Resume' }}>{l.label}</a></li>)}</ul>
+  </section>
+  <section>
+    <div class="section-head">
+      <h2>Latest posts</h2>
+      <a href="/blog/">All posts →</a>
+    </div>
+    <PostList posts={latest} level="h3" />
+  </section>
+  <section>
+    <div class="section-head"><h2>Experience</h2></div>
+    <ul class="jobs">
+      {jobs.map((j) => (
+        <li>
+          <p class="meta">{j.period}</p>
+          <div>
+            <h3>{j.role}, {j.href ? <a href={j.href}>{j.company}</a> : <span>{j.company}</span>}</h3>
+            <p>{j.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
