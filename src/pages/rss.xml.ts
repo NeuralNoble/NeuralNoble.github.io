@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { entries, urlOf } from '../lib/posts';
+import { posts, urlOf } from '../lib/posts';
 import { site } from '../lib/site';
 
 export async function GET(context: APIContext) {
@@ -8,11 +8,11 @@ export async function GET(context: APIContext) {
     title: site.name,
     description: site.description,
     site: context.site!,
-    items: (await entries('blog', 'notes')).map((e) => ({
-      title: e.data.title,
-      description: e.data.description,
-      pubDate: e.data.date,
-      link: urlOf(e),
+    items: (await posts()).map((p) => ({
+      title: p.data.title,
+      description: p.data.description,
+      pubDate: p.data.date,
+      link: urlOf(p),
     })),
   });
 }

@@ -3,42 +3,45 @@ import 'katex/dist/katex.min.css';
 import { render } from 'astro:content';
 import Base from './Base.astro';
 import Comments from '../components/Comments.astro';
-import { type Entry, formatDate, readingTime } from '../lib/posts';
+import { type Post, formatDate, readingTime, urlOf } from '../lib/posts';
 import { site } from '../lib/site';
 
-interface Props { entry: Entry }
-const { entry } = Astro.props;
+interface Props { entry: Post; newer?: Post; older?: Post }
+const { entry, newer, older } = Astro.props;
 const { title, description, date, inProgress, commentsTerm } = entry.data;
 const { Content, headings } = await render(entry);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
-<Base title={title} description={description} article image={`/og/${entry.collection}/${entry.id}.png`}>
-  <article class:list={['post', { 'has-toc': toc.length > 2 }]}>
+<Base title={title} description={description} article image={`/og/blog/${entry.id}.png`}>
+  <article class="post">
     <header>
-      <h1>{title}</h1>
-      <p class="lede">{description}</p>
       <p class="meta">
         <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
-        <span>{readingTime(entry.body)} min read</span>
+        {' · '}{readingTime(entry.body)} min read{inProgress && ' · in progress'}
       </p>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
     </header>
-    {toc.length > 2 && (
-      <nav class="toc" aria-label="On this page">
-        <details open>
-          <summary>On this page</summary>
-          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-        </details>
-      </nav>
+    {toc.length > 3 && (
+      <details class="toc">
+        <summary>Contents</summary>
+        <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
     )}
     <div class="prose">
       <Content />
       {inProgress && <p class="progress">This post is still in progress. More sections are on the way.</p>}
     </div>
+    {(older || newer) && (
+      <nav class="pager" aria-label="More posts">
+        {older ? <a href={urlOf(older)}><span>Previous</span>{older.data.title}</a> : <span />}
+        {newer && <a class="next" href={urlOf(newer)}><span>Next</span>{newer.data.title}</a>}
+      </nav>
+    )}
     <Comments term={commentsTerm ?? `${title} - ${site.name}`} />
   </article>
 </Base>
 <script>
-  // Tables scroll inside their own box on small screens.
   document.querySelectorAll('.prose table').forEach((t) => {
     const box = document.createElement('div');
     box.className = 'table';
@@ -63,20 +66,4 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     pre.replaceWith(box);
     box.append(pre, b);
   });
-  // The contents list starts closed on small screens, where it would push the post down.
-  const toc = document.querySelector<HTMLDetailsElement>('.toc details');
-  if (toc && matchMedia('(max-width: 1099px)').matches) toc.open = false;
-  // Mark the section being read.
-  const linkFor = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
-  );
-  const heads = [...linkFor.keys()].map((id) => document.getElementById(id)).filter((h) => h !== null);
-  const mark = () => {
-    const now = heads.filter((h) => h.getBoundingClientRect().top < 140).pop();
-    linkFor.forEach((a, id) => a.toggleAttribute('data-now', id === now?.id));
-  };
-  if (heads.length) {
-    addEventListener('scroll', mark, { passive: true });
-    mark();
-  }
 </script>

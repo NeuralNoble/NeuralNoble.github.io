@@ -12,8 +12,11 @@ export default defineConfig({
   integrations: [sitemap()],
   // Addresses from the old MkDocs site that no longer have a page of their own.
   redirects: {
-    '/Projects': '/about/',
-    '/experiments': '/notes/',
+    '/Projects': '/',
+    '/experiments': '/blog/',
+    '/about': '/',
+    '/notes': '/blog/',
+    '/notes/broadcasting-pytorch': '/blog/broadcasting-pytorch/',
     '/blog/archive/2025/09': '/blog/',
     '/blog/archive/2025/11': '/blog/',
   },

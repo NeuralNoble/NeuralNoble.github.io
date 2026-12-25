@@ -2,6 +2,7 @@
 title: Broadcasting in PyTorch
 description: The rules PyTorch uses to handle tensors of different shapes, with a few examples and a common gotcha to watch out for.
 date: 2026-04-12
+commentsTerm: Broadcasting in PyTorch - Epoch Notes
 ---
 
 A quick note on broadcasting, which is just the set of rules PyTorch (and NumPy) use when you do operations on tensors of different shapes, so you don't have to manually copy or expand data yourself.

@@ -13,7 +13,7 @@ npm run dev
 
 ## Write a post
 
-Add a Markdown file to `src/content/blog/` (long posts) or `src/content/notes/` (short ones). The file name becomes the address, so `swiglu.md` is published at `/blog/swiglu/`.
+Add a Markdown file to `src/content/blog/`. The file name becomes the address, so `swiglu.md` is published at `/blog/swiglu/`.
 
 ```md
 ---
@@ -39,6 +39,6 @@ If you rename a post after people have commented, set `commentsTerm` to `Old tit
 
 ## Where things are
 
-- `src/lib/site.ts`: links, resume link and work history
-- `src/pages/`: home, about and list pages
+- `src/lib/site.ts`: links, resume link and the experience list on the home page
+- `src/pages/`: the home page and the blog list
 - `src/styles/global.css`: colours, type and layout

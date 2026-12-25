@@ -1,21 +1,16 @@
 ---
-import '@fontsource-variable/familjen-grotesk';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
-import { site, links, resume } from '../lib/site';
+import { site, links } from '../lib/site';
 
-interface Props { title?: string; description?: string; image?: string; article?: boolean; bleed?: boolean }
-const { title, description = site.description, image = '/og/home.png', article = false, bleed = false } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; article?: boolean }
+const { title, description = site.description, image = '/og/home.png', article = false } = Astro.props;
 const fullTitle = title ? `${title} - ${site.name}` : `${site.author} - ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [
-  { label: 'Blog', href: '/blog/' },
-  { label: 'Notes', href: '/notes/' },
-  { label: 'About', href: '/about/' },
-];
-const current = (href: string) => Astro.url.pathname.startsWith(href.slice(0, -1));
+const onBlog = Astro.url.pathname.startsWith('/blog');
 ---
 <!doctype html>
 <html lang="en">
@@ -35,46 +30,25 @@ const current = (href: string) => Astro.url.pathname.startsWith(href.slice(0, -1
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-      } catch {}
-    </script>
     {import.meta.env.PROD && (
       <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="115ec34b-d541-4be6-92b4-280f42450c68"></script>
     )}
   </head>
-  <body class:list={{ bleed }}>
+  <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <a class="brand" href="/">{site.name}</a>
-      <nav aria-label="Main">
-        {nav.map((n) => <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a>)}
-      </nav>
-      <button id="theme" type="button" aria-label="Switch between light and dark">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
-      </button>
+    <header class="top wrap">
+      <a class="brand" href="/"><span class="dot" aria-hidden="true"></span>{site.author}</a>
+      <nav aria-label="Main"><a href="/blog/" aria-current={onBlog ? 'page' : undefined}>Blog</a></nav>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main" class="wrap"><slot /></main>
     <footer class="foot">
-      <p>{site.author}</p>
-      <ul>
-        {links.map((l) => <li><a href={l.href} rel="me">{l.label}</a></li>)}
-        <li><a href={resume}>Resume</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
-      </ul>
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} {site.author}</span>
+        <ul>
+          {links.filter((l) => l.label !== 'Email').map((l) => <li><a href={l.href} rel="me">{l.label}</a></li>)}
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+      </div>
     </footer>
-    <script>
-      const root = document.documentElement;
-      document.getElementById('theme')!.addEventListener('click', () => {
-        const dark = root.dataset.theme
-          ? root.dataset.theme === 'dark'
-          : matchMedia('(prefers-color-scheme: dark)').matches;
-        root.dataset.theme = dark ? 'light' : 'dark';
-        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-        dispatchEvent(new Event('themechange'));
-      });
-    </script>
   </body>
 </html>

@@ -1,16 +1,14 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-export type Section = 'blog' | 'notes';
-export type Entry = CollectionEntry<'blog'> | CollectionEntry<'notes'>;
+export type Post = CollectionEntry<'blog'>;
 
-export async function entries(...sections: Section[]): Promise<Entry[]> {
-  const lists = await Promise.all(
-    sections.map((s) => getCollection(s, ({ data }) => import.meta.env.DEV || !data.draft)),
-  );
-  return (lists.flat() as Entry[]).sort((a, b) => +b.data.date - +a.data.date);
+/** Published posts, newest first. Drafts are included in `npm run dev`. */
+export async function posts(): Promise<Post[]> {
+  const all = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
+  return all.sort((a, b) => +b.data.date - +a.data.date);
 }
 
-export const urlOf = (e: Entry) => `/${e.collection}/${e.id}/`;
+export const urlOf = (p: Post) => `/blog/${p.id}/`;
 
 export const formatDate = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
