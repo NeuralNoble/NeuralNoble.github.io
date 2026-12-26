@@ -2,6 +2,7 @@
 title: Broadcasting in PyTorch
 description: The rules PyTorch uses to handle tensors of different shapes, with a few examples and a common gotcha to watch out for.
 date: 2026-04-12
+image: /blog/assets/broadcasting.svg
 commentsTerm: Broadcasting in PyTorch - Epoch Notes
 ---
 

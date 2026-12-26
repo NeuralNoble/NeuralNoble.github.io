@@ -17,7 +17,7 @@ const plot = (name: string) => plotSvg(name).replace(/^<figure[^>]*>|<figcaption
               ? <video src={p.data.image} autoplay muted loop playsinline preload="metadata" />
               : <img src={p.data.image} alt="" loading="lazy" decoding="async" />}
         </a>
-      ) : <span />}
+      ) : null}
       <div>
         <Title><a href={urlOf(p)}>{p.data.title}</a></Title>
         <p>{p.data.description}</p>
