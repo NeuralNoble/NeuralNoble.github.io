@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import { posts } from '../lib/posts';
 import { jobs, links, resume } from '../lib/site';
-const latest = (await posts()).slice(0, 5);
+const featured = (await posts()).filter((p) => p.data.featured);
 const all = [...links, { label: 'Resume', href: resume }];
 ---
 <Base>
@@ -14,10 +14,10 @@ const all = [...links, { label: 'Resume', href: resume }];
   </section>
   <section>
     <div class="section-head">
-      <h2>Latest posts</h2>
+      <h2>Selected posts</h2>
       <a href="/blog/">All posts →</a>
     </div>
-    <PostList posts={latest} level="h3" />
+    <PostList posts={featured} level="h3" />
   </section>
   <section>
     <div class="section-head"><h2>Experience</h2></div>

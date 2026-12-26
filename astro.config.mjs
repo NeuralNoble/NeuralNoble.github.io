@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import remarkDirective from 'remark-directive';
 import rehypeKatex from 'rehype-katex';
 import { remarkBlocks } from './src/lib/remark-blocks.mjs';
+import { rehypeFigures } from './src/lib/rehype-figures.mjs';
 
 export default defineConfig({
   site: 'https://neuralnoble.github.io',
@@ -23,7 +24,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkDirective, remarkBlocks],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeFigures],
     }),
     shikiConfig: {
       themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },

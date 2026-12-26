@@ -2,6 +2,7 @@
 title: Gaussian Error Linear Units (GELUs)
 description: Deriving GELU from probability basics, understanding the erf function, and why deep learning uses the tanh approximation.
 date: 2025-11-18
+featured: true
 ---
 
 The **GELU** is an activation function introduced in the paper **[Gaussian Error Linear Units](https://arxiv.org/abs/1606.08415)**. If you're unfamiliar with **activation functions** or want a refresher, you can check out **[this blog](/blog/activation-functions/)** where I explain them in detail.

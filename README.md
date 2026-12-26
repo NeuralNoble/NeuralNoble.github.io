@@ -24,7 +24,7 @@ draft: true
 ---
 ```
 
-Drafts show up in `npm run dev` only. Remove the `draft` line to publish. `inProgress: true` marks a published post as unfinished.
+Add `featured: true` to list a post on the home page. Drafts show up in `npm run dev` only. Remove the `draft` line to publish. `inProgress: true` marks a published post as unfinished.
 
 Inside a post:
 
