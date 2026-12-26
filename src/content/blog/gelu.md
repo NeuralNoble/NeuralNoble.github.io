@@ -2,6 +2,7 @@
 title: Gaussian Error Linear Units (GELUs)
 description: Deriving GELU from probability basics, understanding the erf function, and why deep learning uses the tanh approximation.
 date: 2025-11-18
+image: plot:gelu
 featured: true
 ---
 
