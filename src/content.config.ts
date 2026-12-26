@@ -12,6 +12,8 @@ const blog = defineCollection({
     inProgress: z.boolean().default(false),
     /** Drafts show in `npm run dev` and are left out of the published site. */
     draft: z.boolean().default(false),
+    /** Lists the post on the home page. */
+    featured: z.boolean().default(false),
     /** Hides the description under the title, for posts that open with their own first lines. */
     hideLede: z.boolean().default(false),
     /** Which GitHub discussion holds the comments. Only needed if the title changes after publishing. */

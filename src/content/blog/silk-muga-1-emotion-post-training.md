@@ -2,6 +2,7 @@
 title: "How we Post-trained silk muga 1 to adhere to global tones and emotions"
 description: "A few months ago, we trained Silk-Muga-1, our Hindi–Hinglish–English code-switching text-to-speech (TTS) model, from scratch."
 date: 2026-11-27
+featured: true
 hideLede: true
 ---
 
@@ -107,6 +108,7 @@ The trap is that **Whisper’s upper ASR layers (17–32) carry *both* vocal ton
 
 - **Grey line (climbs 0.954 → 0.974):** Tested where each emotion has different words, adding Whisper’s top layers boosts F1—because the probe leans on the words.
 - **Red line (drops 0.944 → 0.858):** Tested on the exact same sentence across all six emotions, that word shortcut backfires (−8.6 pts)—whereas **capping Whisper at Layers 0–16 blocks the probe from reading words during training and jumps transfer right back up to 0.944!**
+
 ![Figure 3b. Why capping Whisper at layers 0–16 stops the probe from cheating via words](/blog/assets/silk-muga-1-emotion-post-training/figure_3b_whisper_layer_depth_sweep.jpg)
 
 *Same non-parallel probe setup swept across Whisper encoder depth (left → right). Exposing Whisper’s upper ASR layers helps when test sentences contain emotional words (+2.0 pts, grey), and hurts when judging the same neutral sentence across all six emotions (−8.6 pts, red) unless you cap Whisper at Layers 0–16 (0.944).*
