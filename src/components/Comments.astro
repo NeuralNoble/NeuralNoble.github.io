@@ -6,9 +6,7 @@ const { term } = Astro.props;
 <script>
   const box = document.getElementById('comments')!;
   const theme = () => {
-    const set = document.documentElement.dataset.theme;
-    const dark = set ? set === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    return dark ? 'noborder_dark' : 'light';
+    return document.documentElement.dataset.theme === 'dark' ? 'noborder_dark' : 'light';
   };
   const s = document.createElement('script');
   s.src = 'https://giscus.app/client.js';
@@ -37,5 +35,4 @@ const { term } = Astro.props;
     );
   };
   addEventListener('themechange', update);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
 </script>

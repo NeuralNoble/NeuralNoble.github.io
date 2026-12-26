@@ -13,7 +13,9 @@ const plot = (name: string) => plotSvg(name).replace(/^<figure[^>]*>|<figcaption
         <a class="thumb" href={urlOf(p)} tabindex="-1" aria-hidden="true">
           {p.data.image.startsWith('plot:')
             ? <span class="plot" set:html={plot(p.data.image.slice(5))} />
-            : <img src={p.data.image} alt="" loading="lazy" decoding="async" />}
+            : p.data.image.endsWith('.mp4')
+              ? <video src={p.data.image} autoplay muted loop playsinline preload="metadata" />
+              : <img src={p.data.image} alt="" loading="lazy" decoding="async" />}
         </a>
       ) : <span />}
       <div>
