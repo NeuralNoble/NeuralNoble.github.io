@@ -2,7 +2,7 @@
 title: Activation Functions in Deep Learning
 description: An intuitive journey into how they shape learning, bend gradients, and sometimes break them.
 date: 2025-09-14
-image: plot:sigmoid
+image: /blog/assets/LinearLayersAnimation.mp4
 inProgress: true
 commentsTerm: Activation Functions in Deep Learning (in progress) - Epoch Notes
 ---

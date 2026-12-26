@@ -24,7 +24,7 @@ draft: true
 ---
 ```
 
-Add `featured: true` to list a post on the home page. `image:` sets the picture beside it in lists: a path like `/blog/assets/post/cover.jpg`, or `plot:gelu` for a figure from `src/lib/plots.mjs`. Drafts show up in `npm run dev` only. Remove the `draft` line to publish. `inProgress: true` marks a published post as unfinished.
+Add `featured: true` to list a post on the home page. `image:` sets the picture beside it in lists: a path like `/blog/assets/post/cover.jpg` (an `.mp4` plays muted on a loop), or `plot:gelu` for a figure from `src/lib/plots.mjs`. Drafts show up in `npm run dev` only. Remove the `draft` line to publish. `inProgress: true` marks a published post as unfinished.
 
 Inside a post:
 
