@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Broadcasting in PyTorch - Epoch Notes</title><meta name="description" content="The rules PyTorch uses to handle tensors of different shapes, with a few examples and a common gotcha to watch out for."><link rel="canonical" href="https://neuralnoble.github.io/blog/broadcasting-pytorch/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Epoch Notes" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:type" content="article"><meta property="og:site_name" content="Epoch Notes"><meta property="og:title" content="Broadcasting in PyTorch"><meta property="og:description" content="The rules PyTorch uses to handle tensors of different shapes, with a few examples and a common gotcha to watch out for."><meta property="og:url" content="https://neuralnoble.github.io/blog/broadcasting-pytorch/"><meta property="og:image" content="https://neuralnoble.github.io/og/blog/broadcasting-pytorch.png"><meta name="twitter:card" content="summary_large_image"><script>
+      // Light unless the visitor picked dark, applied before the page paints so there's no flash.
+      let t = 'light';
+      try { if (localStorage.getItem('theme') === 'dark') t = 'dark'; } catch {}
+      document.documentElement.dataset.theme = t;
+    </script><script defer src="https://cloud.umami.is/script.js" data-website-id="115ec34b-d541-4be6-92b4-280f42450c68"></script><link rel="stylesheet" href="/_astro/_id_.BNLSuGWh.css"><link rel="stylesheet" href="/_astro/Base.DlbJ0JlJ.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="top wrap"><a class="brand" href="/"><span class="dot" aria-hidden="true"></span>Aman Anand</a><div class="top-right"><nav aria-label="Main"><a href="/blog/" aria-current="page">Blog</a></nav><button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></g></svg></button></div></header><main id="main" class="wrap"><article class="post"><header><p class="meta"><time datetime="2026-04-12">12 Apr 2026</time> · 3 min read</p><h1>Broadcasting in PyTorch</h1><p class="lede">The rules PyTorch uses to handle tensors of different shapes, with a few examples and a common gotcha to watch out for.</p></header><details class="toc"><summary>Contents</summary><ol><li class="d2"><a href="#the-idea">The idea</a></li><li class="d2"><a href="#how-it-works">How it works</a></li><li class="d2"><a href="#the-rules">The rules</a></li><li class="d2"><a href="#examples">Examples</a></li><li class="d3"><a href="#example-1">Example 1</a></li><li class="d3"><a href="#example-2">Example 2</a></li><li class="d3"><a href="#example-3">Example 3</a></li><li class="d2"><a href="#common-gotcha">Common gotcha</a></li><li class="d2"><a href="#quick-cheat-sheet">Quick cheat sheet</a></li></ol></details><div class="prose"><p>A quick note on broadcasting, which is just the set of rules PyTorch (and NumPy) use when you do operations on tensors of different shapes, so you don’t have to manually copy or expand data yourself.</p>
+<h2 id="the-idea">The idea</h2>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="--shiki-light:#010409;--shiki-dark:#ffffff;--shiki-light-bg:#ffffff;--shiki-dark-bg:#010409; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">[</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">1</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">2</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">] </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">+</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF"> 5</span></span>
+<span class="line"><span style="--shiki-light:#59636E;--shiki-dark:#9198A1"># result = [6, 7, 8]</span></span></code></pre>
+<p>You didn’t have to write <code>[5, 5, 5]</code>. Instead of erroring out because the shapes differ, PyTorch pretends to expand one tensor to match the other.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Take two tensors with <code>A.shape = [4, 1]</code> and <code>B.shape = [3]</code>, and try <code>A * B</code>.</p>
+<p>PyTorch compares their shapes starting from the rightmost dimension (like aligning numbers from the right edge):</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>A</th>
+<th>B</th>
+<th>Compatible?</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>last</td>
+<td>1</td>
+<td>3</td>
+<td>yes, 1 expands to 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2nd last</td>
+<td>4</td>
+<td>missing</td>
+<td>missing treated as 1, expands to 4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>Final shape: <code>[4, 3]</code>. Both tensors are internally expanded before the operation runs.</p>
+<aside class="block block-note"><p class="block-title">Note</p><p>Broadcasting does not actually copy data. PyTorch uses stride tricks to make a tensor <em>look</em> like it has the expanded shape without allocating new memory. That’s why it’s fast and cheap.</p></aside>
+<h2 id="the-rules">The rules</h2>
+<ol>
+<li><strong>Align from the rightmost dimension.</strong> PyTorch compares shapes starting from the end.</li>
+<li><strong>Each dimension must either be equal, or one of them must be 1.</strong>
+<ul>
+<li>If one dim is 1, it stretches to match the other.</li>
+<li>If both are different and neither is 1, you get an error.</li>
+</ul>
+</li>
+<li><strong>Missing dimensions act like 1.</strong> So <code>[3]</code> behaves like <code>[1, 3]</code>.</li>
+</ol>
+<p>After applying these expansions, both tensors have the same shape and the operation proceeds elementwise.</p>
+<h2 id="examples">Examples</h2>
+<h3 id="example-1">Example 1</h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="--shiki-light:#010409;--shiki-dark:#ffffff;--shiki-light-bg:#ffffff;--shiki-dark-bg:#010409; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">1</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">b </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">1</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">4</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">c </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">+</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> b</span></span></code></pre>
+<table>
+<thead>
+<tr>
+<th>Tensor</th>
+<th>Shape</th>
+<th>Expanded to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td><code>[3, 1]</code></td>
+<td><code>[3, 4]</code> (last dim 1 expands to 4)</td>
+</tr>
+<tr>
+<td>b</td>
+<td><code>[1, 4]</code></td>
+<td><code>[3, 4]</code> (first dim 1 expands to 3)</td>
+</tr>
+</tbody>
+</table>
+<p>Result shape: <code>[3, 4]</code>.</p>
+<h3 id="example-2">Example 2</h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="--shiki-light:#010409;--shiki-dark:#ffffff;--shiki-light-bg:#ffffff;--shiki-dark-bg:#010409; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">2</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">1</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">b </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">c </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">*</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> b</span></span></code></pre>
+<table>
+<thead>
+<tr>
+<th>dim</th>
+<th>a</th>
+<th>b</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>last</td>
+<td>1</td>
+<td>3</td>
+<td>1 expands to 3</td>
+</tr>
+<tr>
+<td>mid</td>
+<td>3</td>
+<td>missing, treated as 1</td>
+<td>1 expands to 3</td>
+</tr>
+<tr>
+<td>first</td>
+<td>2</td>
+<td>missing, treated as 1</td>
+<td>1 expands to 2</td>
+</tr>
+</tbody>
+</table>
+<p>Both become <code>[2, 3, 3]</code>.</p>
+<h3 id="example-3">Example 3</h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="--shiki-light:#010409;--shiki-dark:#ffffff;--shiki-light-bg:#ffffff;--shiki-dark-bg:#010409; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">5</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">1</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">4</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">b </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">4</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">c </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">+</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> b</span></span></code></pre>
+<table>
+<thead>
+<tr>
+<th>dim</th>
+<th>a</th>
+<th>b</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>last</td>
+<td>4</td>
+<td>4</td>
+<td>match, stays 4</td>
+</tr>
+<tr>
+<td>mid</td>
+<td>1</td>
+<td>3</td>
+<td>1 expands to 3</td>
+</tr>
+<tr>
+<td>first</td>
+<td>5</td>
+<td>missing, treated as 1</td>
+<td>1 expands to 5</td>
+</tr>
+</tbody>
+</table>
+<p>Both become <code>[5, 3, 4]</code>.</p>
+<h2 id="common-gotcha">Common gotcha</h2>
+<p>Watch out for the difference between shape <code>(N,)</code>, <code>(N, 1)</code>, and <code>(1, N)</code>. They look similar but broadcast very differently:</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="--shiki-light:#010409;--shiki-dark:#ffffff;--shiki-light-bg:#ffffff;--shiki-dark-bg:#010409; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)       </span><span style="--shiki-light:#59636E;--shiki-dark:#9198A1"># shape [3]</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">b </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> torch.ones(</span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">3</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">, </span><span style="--shiki-light:#023B95;--shiki-dark:#91CBFF">1</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">)    </span><span style="--shiki-light:#59636E;--shiki-dark:#9198A1"># shape [3, 1]</span></span>
+<span class="line"><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF">a </span><span style="--shiki-light:#A0111F;--shiki-dark:#FF9492">+</span><span style="--shiki-light:#010409;--shiki-dark:#FFFFFF"> b                   </span><span style="--shiki-light:#59636E;--shiki-dark:#9198A1"># result shape [3, 3], not [3]</span></span></code></pre>
+<p>When the shapes are ambiguous in your head, just print them. A <code>.shape</code> check saves a lot of debugging.</p>
+<h2 id="quick-cheat-sheet">Quick cheat sheet</h2>
+<ol>
+<li>Align shapes from the rightmost dimension.</li>
+<li>For each dimension:
+<ul>
+<li>sizes equal, ok</li>
+<li>one is 1, expand it to match the other</li>
+<li>one is missing, treat as 1, then expand</li>
+<li>different and neither is 1, error</li>
+</ul>
+</li>
+<li>Once both tensors match, run the operation elementwise.</li>
+</ol></div><nav class="pager" aria-label="More posts"><a href="/blog/gelu/"><span>Previous</span>Gaussian Error Linear Units (GELUs)</a><a class="next" href="/blog/encoder-free-models-and-the-bitter-lesson/"><span>Next</span>Encoder Free models and the bitter lesson</a></nav><section class="comments" id="comments" aria-label="Comments" data-term="Broadcasting in PyTorch - Epoch Notes"></section><script type="module">var e=document.getElementById(`comments`),t=()=>document.documentElement.dataset.theme===`dark`?`noborder_dark`:`light`,n=document.createElement(`script`);n.src=`https://giscus.app/client.js`,n.async=!0,n.crossOrigin=`anonymous`,Object.assign(n.dataset,{repo:`NeuralNoble/NeuralNoble.github.io`,repoId:`R_kgDONwa27A`,category:`Announcements`,categoryId:`DIC_kwDONwa27M4CmY5q`,mapping:`specific`,term:e.dataset.term,strict:`0`,reactionsEnabled:`1`,emitMetadata:`0`,inputPosition:`top`,theme:t(),lang:`en`,loading:`lazy`}),e.append(n),addEventListener(`themechange`,()=>{e.querySelector(`iframe.giscus-frame`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:t()}}},`https://giscus.app`)});</script></article></main><footer class="foot"><div class="wrap"><span>© 2026 Aman Anand</span><ul><li><a href="https://github.com/NeuralNoble" rel="me">GitHub</a></li><li><a href="https://x.com/NeuralWarlock" rel="me">X</a></li><li><a href="https://www.linkedin.com/in/aman-anand-10b51320b/" rel="me">LinkedIn</a></li><li><a href="/rss.xml">RSS</a></li></ul></div></footer><script type="module">var e=document.documentElement,t=document.getElementById(`theme`),n=()=>e.dataset.theme===`dark`,r=()=>{let e=n();t.setAttribute(`aria-pressed`,String(e)),t.title=e?`Switch to light mode`:`Switch to dark mode`};t.addEventListener(`click`,()=>{e.dataset.theme=n()?`light`:`dark`;try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}r(),dispatchEvent(new Event(`themechange`))}),r();</script></body></html><script type="module">document.querySelectorAll(`.prose table`).forEach(e=>{let t=document.createElement(`div`);t.className=`table`,e.replaceWith(t),t.append(e)}),document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`div`);t.className=`code`;let n=document.createElement(`button`);n.type=`button`,n.textContent=`Copy`,n.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(e.innerText),n.textContent=`Copied`}catch{n.textContent=`Copy failed`}setTimeout(()=>n.textContent=`Copy`,1500)}),e.replaceWith(t),t.append(e,n)});</script>
