@@ -8,7 +8,7 @@ import { site } from '../lib/site';
 
 interface Props { entry: Post; newer?: Post; older?: Post }
 const { entry, newer, older } = Astro.props;
-const { title, description, date, inProgress, commentsTerm } = entry.data;
+const { title, description, date, inProgress, hideLede, commentsTerm } = entry.data;
 const { Content, headings } = await render(entry);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
@@ -20,7 +20,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         {' · '}{readingTime(entry.body)} min read{inProgress && ' · in progress'}
       </p>
       <h1>{title}</h1>
-      <p class="lede">{description}</p>
+      {!hideLede && <p class="lede">{description}</p>}
     </header>
     {toc.length > 3 && (
       <details class="toc">
