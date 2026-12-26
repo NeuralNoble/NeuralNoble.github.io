@@ -62,7 +62,13 @@ a:hover { color: var(--accent); }
 
 /* Post lists */
 .posts { list-style: none; margin: 0; padding: 0; }
-.posts li { padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.posts li { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.posts li[hidden] { display: none; }
+.posts .thumb { display: block; aspect-ratio: 5 / 2; border-radius: 6px; overflow: hidden; }
+.posts .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.posts .thumb .plot { display: grid; place-items: center; height: 100%; margin: 0; padding: 4px 8px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--rule); border-radius: 6px; }
+.posts .thumb svg { display: block; width: auto; height: 100%; max-width: 100%; }
+@media (max-width: 600px) { .posts li { grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: start; } }
 .posts h2, .posts h3 { font-size: 1.15rem; letter-spacing: -0.005em; }
 .posts li > p:not(.meta) { margin: 6px 0 0; color: var(--soft); max-width: 70ch; }
 .posts .meta { margin-top: 8px; }

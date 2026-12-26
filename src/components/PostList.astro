@@ -1,17 +1,29 @@
 ---
 import { type Post, urlOf, formatDate, readingTime } from '../lib/posts';
+import { plotSvg } from '../lib/plots.mjs';
 interface Props { posts: Post[]; level?: 'h2' | 'h3' }
 const { posts, level: Title = 'h2' } = Astro.props;
+// A figure from plots.mjs, without its caption.
+const plot = (name: string) => plotSvg(name).replace(/^<figure[^>]*>|<figcaption>.*$/g, '');
 ---
 <ul class="posts">
   {posts.map((p) => (
     <li data-search={`${p.data.title} ${p.data.description}`.toLowerCase()}>
-      <Title><a href={urlOf(p)}>{p.data.title}</a></Title>
-      <p>{p.data.description}</p>
-      <p class="meta">
-        <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time>
-        {' · '}{readingTime(p.body)} min read{p.data.inProgress && ' · in progress'}
-      </p>
+      {p.data.image ? (
+        <a class="thumb" href={urlOf(p)} tabindex="-1" aria-hidden="true">
+          {p.data.image.startsWith('plot:')
+            ? <span class="plot" set:html={plot(p.data.image.slice(5))} />
+            : <img src={p.data.image} alt="" loading="lazy" decoding="async" />}
+        </a>
+      ) : <span />}
+      <div>
+        <Title><a href={urlOf(p)}>{p.data.title}</a></Title>
+        <p>{p.data.description}</p>
+        <p class="meta">
+          <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time>
+          {' · '}{readingTime(p.body)} min read{p.data.inProgress && ' · in progress'}
+        </p>
+      </div>
     </li>
   ))}
 </ul>

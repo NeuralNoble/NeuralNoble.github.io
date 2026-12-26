@@ -2,6 +2,7 @@
 title: "How we Post-trained silk muga 1 to adhere to global tones and emotions"
 description: "A few months ago, we trained Silk-Muga-1, our Hindi–Hinglish–English code-switching text-to-speech (TTS) model, from scratch."
 date: 2026-11-27
+image: /blog/assets/silk-muga-1-emotion-post-training/00_cover_keyboard_to_waveforms.jpg
 featured: true
 hideLede: true
 ---

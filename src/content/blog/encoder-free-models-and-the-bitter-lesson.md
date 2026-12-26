@@ -2,6 +2,7 @@
 title: "Encoder Free models and the bitter lesson"
 description: "I keep seeing Sutton's bitter lesson play out again and again across modality interfaces."
 date: 2026-06-14
+image: /blog/assets/encoder-free-models-and-the-bitter-lesson/00_cover_the_bitter_lesson_rich_sutton.jpg
 featured: true
 hideLede: true
 ---
