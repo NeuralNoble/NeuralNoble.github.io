@@ -77,7 +77,7 @@ Walk through what happens frame-by-frame when teacher-forcing a 6-second angry c
 
 > **So where do you get contrastive data?** Hiring bilingual Hinglish voice actors to record thousands of identical scripts cleanly across six emotions is painfully expensive and slow. Generating synthetic parallel data from commercial or open TTS models didn’t work either at the time we were building this a few months ago, external TTS models also failed to follow emotion tags reliably on neutral or contradictory Hinglish text (though controllable TTS has moved fast since). That left one option: **post-training preference optimization using our own model’s rollouts.**
 
-Remember: our SFT base didn’t score 0% on neutral text rather it scored **66.3%** overall and even on its worst tag ([excited]) it succeeded **25%** of the time. Sample *K*=4 rollouts of a neutral sentence with [excited] and the chance of getting at least one genuinely excited take is 1−0.754≈68% (and >95% on [angry] or [sad]). The capability was already inside the weights. we just needed an automated **judge** to catch when it succeeded and build contrastive preference pairs.
+Remember: our SFT base didn’t score 0% on neutral text rather it scored **66.3%** overall and even on its worst tag ([excited]) it succeeded **25%** of the time. Sample *K*=4 rollouts of a neutral sentence with [excited] and the chance of getting at least one genuinely excited take is 1−0.75⁴≈68% (and >95% on [angry] or [sad]). The capability was already inside the weights. we just needed an automated **judge** to catch when it succeeded and build contrastive preference pairs.
 
 ## 3. Building a Judge: Which Speech Encoder Hears Emotion?
 
