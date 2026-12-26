@@ -33,3 +33,14 @@ export const jobs = [
     summary: 'Trained a blur classifier for DoorDash QR-code images and extracted prices from product photos.',
   },
 ];
+
+export const projects = [
+  {
+    name: 'truearrow', href: 'https://github.com/NeuralNoble/truearrow', image: '/projects/truearrow.png',
+    summary: 'A command-line harness that lets a coding agent draw how a codebase works, as small linked pictures whose arrows are checked against the code.',
+  },
+  {
+    name: 'companion-env', href: 'https://github.com/NeuralNoble/companion-env', image: '/projects/companion-env.png',
+    summary: 'A reinforcement-learning environment for LLM agents that run errands for one person.',
+  },
+];
